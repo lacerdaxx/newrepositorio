@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório de tráfego – Mega Feirão ABC</title>
+<link rel="icon" href="logo-mega-feirao.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="d3.min.js"></script>
+<style>
+:root {
+  --font-anthropic-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --cds-font-size-caption: 12px; --cds-font-size-body: 14px; --cds-font-size-heading: 17px; --cds-font-size-title: 28px;
+  --cds-font-weight-medium: 500;
+}
+html, body { margin: 0; padding: 0; background: #1a0507; }
+body { font-family: var(--font-anthropic-sans); -webkit-font-smoothing: antialiased; }
+*, *::before, *::after { box-sizing: border-box; }
+.dash-skeleton { color: transparent !important; }
+</style>
+<style>
+#dash-root { --dash-gutter: 0; }
+.tp-frame { container-type: inline-size; }
+.tp { --tp-fg:#f4f4f5; --tp-muted:rgba(244,244,245,.62); --tp-line:rgba(255,255,255,.08); background: radial-gradient(70% 45% at 0% 0%, rgba(255,45,55,.55) 0%, rgba(255,45,55,0) 70%), radial-gradient(60% 40% at 100% 100%, rgba(230,30,40,.45) 0%, rgba(230,30,40,0) 70%), linear-gradient(170deg, #7a0b13 0%, #3d060a 32%, #1a0507 62%, #2e060a 100%); color: var(--tp-fg); min-height: 100vh; box-sizing: border-box; padding: 36px; display:flex; flex-direction:column; gap: 28px; font-family: var(--font-anthropic-sans); }
+.tp h1, .tp h2, .tp p { margin:0; }
+.tp-hero { position:relative; display:flex; align-items:center; gap: 32px; flex-wrap:wrap; padding: 4px 0; }
+.tp-hero::before { content:''; position:absolute; left:-40px; top:50%; width:340px; height:340px; transform: translateY(-50%); background: radial-gradient(circle, rgba(230,30,40,.28) 0%, rgba(230,30,40,.08) 40%, rgba(230,30,40,0) 70%); pointer-events:none; }
+.tp-logo { position:relative; width: clamp(110px, 15cqi, 168px); height:auto; flex:none; filter: drop-shadow(0 14px 30px rgba(0,0,0,.55)) drop-shadow(0 0 24px rgba(230,30,40,.25)); }
+.tp-hero-txt { position:relative; min-width:0; flex:1 1 260px; }
+.tp-kicker { display:inline-flex; align-items:center; gap:10px; color:#ff8a8e; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); letter-spacing:.14em; text-transform:uppercase; }
+.tp-kicker::before { content:''; width:28px; height:3px; border-radius:2px; background: linear-gradient(90deg,#e61e28,#ff6b6b); }
+.tp-hero-title { font-size: clamp(34px, 5.4cqi, 58px); font-weight: 600; letter-spacing:-.02em; line-height:1.05; margin-top: 10px !important; background: linear-gradient(180deg,#ffffff 0%,#c9ccd2 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.tp-hero-sub { color: var(--tp-muted); font-size: var(--cds-font-size-heading); margin-top: 10px !important; }
+.tp-brand { position:relative; margin-left:auto; align-self:flex-start; width:76px; height:76px; flex:none; border-radius:20px; display:grid; place-items:center; background: rgba(255,255,255,.96); box-shadow: 0 12px 30px rgba(0,0,0,.4), inset 0 1px 0 #fff; }
+.tp-brand svg { width:34px; height:auto; display:block; }
+.tp-geral { position:relative; border-radius: 28px; padding: 26px 30px; background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.03)); border:1px solid rgba(255,255,255,.18); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 20px 50px rgba(0,0,0,.35); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); min-width:0; }
+.tp-geral-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
+.tp-geral-item { display:flex; flex-direction:column; gap:8px; padding: 18px 20px; border-radius: 20px; background: rgba(10,10,12,.55); border:1px solid rgba(255,255,255,.08); min-width:0; }
+.tp-geral-l { color: var(--tp-muted); font-size: var(--cds-font-size-body); }
+.tp-geral-v { font-size: clamp(32px, 4.4cqi, 48px); font-weight: 600; letter-spacing:-.02em; line-height:1.05; font-variant-numeric: tabular-nums; white-space:nowrap; min-height:1em; min-width:3ch; }
+.tp-geral-n { color: var(--tp-muted); font-size: var(--cds-font-size-caption); }
+#geral-cpl .tp-geral-v { color:#ffc24d; }
+.tp-strip { display:flex; align-items:center; flex-wrap:wrap; gap: 14px 32px; padding: 14px 0; border-top:1px solid rgba(255,255,255,.14); border-bottom:1px solid rgba(255,255,255,.14); }
+.tp-datebox { width:64px; height:64px; flex:none; border-radius:16px; background: rgba(10,10,12,.6); border:1px solid var(--tp-line); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.2; }
+.tp-datebox b { font-size:20px; font-weight:400; font-variant-numeric: tabular-nums; min-width:1ch; text-align:center; }
+.tp-datebox span { font-size: var(--cds-font-size-caption); color: var(--tp-muted); }
+.tp-strip-t { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+.tp-strip-l { color: var(--tp-muted); font-size: var(--cds-font-size-heading); }
+.tp-strip-v { font-size: 22px; font-weight:500; font-variant-numeric: tabular-nums; }
+.tp-strip-s { font-size: var(--cds-font-size-body); }
+.tp-cards { display:grid; grid-template-columns: 1fr 1fr 1.75fr; gap:18px; }
+.tp-card { position:relative; border-radius: 26px; padding: 22px 24px; min-height: 226px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; overflow:hidden; border:1px solid rgba(255,255,255,.1); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -18px 36px rgba(160,180,210,.06), 0 18px 40px rgba(0,0,0,.45); min-width:0; }
+.tp-card-h { font-size: var(--cds-font-size-heading); font-weight:400; position:relative; z-index:1; }
+.tp-card-top { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; position:relative; z-index:1; }
+.tp-card-foot { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; position:relative; z-index:1; }
+.tp-big { font-size: clamp(34px, 4.4cqi, 46px); font-weight:300; letter-spacing:-.02em; font-variant-numeric: tabular-nums; white-space:nowrap; line-height:1; min-height:1em; min-width:3ch; }
+.tp-card-cap { color: rgba(255,255,255,.82); font-size: var(--cds-font-size-caption); }
+.tp-glow { background: radial-gradient(circle at 86% 14%, #fff3c4 0, #ffc94d 5%, rgba(245,165,36,.75) 13%, rgba(150,85,10,.35) 28%, rgba(40,30,20,0) 50%), linear-gradient(165deg, #2b2f36 0%, #15171b 55%, #0d0e10 100%); }
+.tp-orange { background: radial-gradient(circle at 72% 38%, #ffe3a3 0, #ffb84d 18%, #f08a12 40%, #b84a06 70%, #5a1d03 100%); border-color: rgba(255,200,120,.35); }
+.tp-orange::before { content:''; position:absolute; inset:0 48% 0 0; background: repeating-linear-gradient(90deg, rgba(255,255,255,.10) 0 1px, rgba(255,255,255,0) 1px 5px), linear-gradient(90deg, rgba(120,40,0,.3), rgba(255,255,255,0)); pointer-events:none; }
+.tp-orange::after { content:''; position:absolute; inset:0; background: radial-gradient(circle at 70% 38%, rgba(255,255,255,.28), transparent 32%); pointer-events:none; }
+.tp-orange .tp-big { color:#fff; text-shadow: 0 2px 18px rgba(90,30,0,.45); }
+.tp-steel { background: radial-gradient(70% 90% at 35% -10%, rgba(140,160,190,.45) 0%, rgba(40,46,56,.4) 40%, rgba(10,11,13,0) 70%), linear-gradient(180deg, #14161a, #0b0c0e); justify-content:flex-start; }
+.tp-pill { display:inline-flex; align-items:center; gap:8px; padding: 8px 16px; border-radius:999px; background: rgba(255,255,255,.06); border:1px solid var(--tp-line); font-size: var(--cds-font-size-caption); color: var(--tp-muted); white-space:nowrap; }
+.tp-dot { width:8px; height:8px; border-radius:50%; display:inline-block; flex:none; }
+.tp-dot-gold { background:#f5a524; box-shadow: 0 0 8px rgba(245,165,36,.8); }
+.tp-rank { position:relative; z-index:1; display:flex; flex-direction:column; gap:16px; margin-top:10px; min-height:150px; }
+.tp-rank-row { display:grid; grid-template-columns: 30px minmax(0,1fr) auto; align-items:center; gap: 8px 12px; }
+.tp-rank-n { width:30px; height:30px; border-radius:50%; background: rgba(255,255,255,.08); border:1px solid var(--tp-line); display:grid; place-items:center; font-size: var(--cds-font-size-caption); color: var(--tp-muted); }
+.tp-rank-row:first-child .tp-rank-n { background: linear-gradient(180deg,#ffd877,#f59e0b); color:#2a1600; border-color:transparent; }
+.tp-rank-name { font-size: var(--cds-font-size-body); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tp-rank-val { font-variant-numeric: tabular-nums; white-space:nowrap; color: var(--tp-muted); font-size: var(--cds-font-size-caption); }
+.tp-rank-val b { color: var(--tp-fg); font-size: var(--cds-font-size-heading); font-weight:500; margin-right:6px; }
+.tp-rank-bar { grid-column: 2 / -1; height:8px; border-radius:999px; background: rgba(255,255,255,.07); overflow:hidden; }
+.tp-rank-fill { height:100%; border-radius:999px; background: linear-gradient(90deg,#9a5200,#ffc24d); box-shadow: 0 0 12px rgba(245,165,36,.5); }
+.tp-chart { position:relative; min-height: 200px; }
+.tp-chart svg { display:block; width:100%; overflow:visible; }
+.tp-chart text { fill: rgba(244,244,245,.62); font-size: 12px; font-family: var(--font-anthropic-sans); }
+.tp-chart text.tp-name { fill: rgba(244,244,245,.85); font-size: 13px; }
+.tp-chart text.tp-val { fill: #f4f4f5; font-variant-numeric: tabular-nums; }
+.tp-panel { background: rgba(14,15,18,.84); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border:1px solid var(--tp-line); border-radius: 28px; padding: 26px 30px; box-shadow: inset 0 1px 0 rgba(255,255,255,.04); min-width:0; }
+.tp-panel-h { display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom: 18px; }
+.tp-panel-h h2 { font-size: clamp(20px, 2.4cqi, 24px); font-weight:400; }
+.tp-sep { width:1px; height:20px; background: rgba(255,255,255,.2); }
+.tp-panel-sub { color: rgba(255,255,255,.8); font-size: var(--cds-font-size-body); }
+.tp-tip { position:absolute; pointer-events:none; background: rgba(24,25,29,.97); color: var(--tp-fg); border:1px solid rgba(255,255,255,.12); box-shadow: 0 12px 30px rgba(0,0,0,.5); border-radius: 14px; padding: 10px 14px; font-size: var(--cds-font-size-caption); white-space:nowrap; z-index:2; line-height:1.55; }
+.tp-tip strong { display:block; font-weight: var(--cds-font-weight-medium); }
+.tp-tip span { color: var(--tp-muted); }
+.tp-table-wrap { overflow-x:auto; }
+.tp-table { width:100%; border-collapse:collapse; font-variant-numeric: tabular-nums; color: var(--tp-fg); }
+.tp-table th, .tp-table td { padding: 12px 14px; border-bottom:1px solid var(--tp-line); text-align:right; white-space:nowrap; }
+.tp-table th:first-child, .tp-table td:first-child { text-align:left; }
+.tp-table thead th { color: var(--tp-muted); font-weight: 400; font-size: var(--cds-font-size-caption); }
+.tp-table tfoot td { font-weight: var(--cds-font-weight-medium); border-bottom:none; color:#ffc24d; }
+.tp-err { color: var(--tp-muted); font-size: var(--cds-font-size-caption); }
+@container (max-width: 980px) { .tp-cards { grid-template-columns: 1fr 1fr; } .tp-card-wide { grid-column: 1 / -1; } }
+@container (max-width: 640px) { .tp { padding: 18px; gap: 20px; } .tp-panel, .tp-geral { padding: 18px; border-radius: 22px; } .tp-brand { width:56px; height:56px; border-radius:16px; } .tp-brand svg { width:24px; } }
+@container (max-width: 560px) { .tp-cards { grid-template-columns: 1fr; } .tp-card { min-height: 180px; } }
+</style><script>
+// Minimal stand-in for the dashboard runtime: fixed data, calcs and drawings.
+window.dash = (function () {
+  const sources = {"cidades": [{"cidade": "Cidade Ocidental", "leads": "20"}, {"cidade": "Brasília", "leads": "12"}, {"cidade": "Valparaíso de Goiás", "leads": "10"}, {"cidade": "Luziânia", "leads": "4"}, {"cidade": "São Sebastião", "leads": "3"}, {"cidade": "Só informou Goiás", "leads": "3"}, {"cidade": "Cristalina", "leads": "2"}, {"cidade": "Unaí", "leads": "1"}, {"cidade": "PAD-DF", "leads": "1"}, {"cidade": "Planaltina", "leads": "1"}, {"cidade": "Mesquita", "leads": "1"}], "geral": [{"investimento": "1500.00", "leads": "57"}]};
+  const calcs = {}, cache = {}, draws = [];
+  function data(id) {
+    if (sources[id]) return { status: 'ok', data: sources[id] };
+    if (calcs[id]) {
+      if (!(id in cache)) cache[id] = calcs[id].fn.apply(null, calcs[id].inputs.map((i) => data(i).data));
+      return { status: 'ok', data: cache[id] };
+    }
+    return { status: 'missing', data: [] };
+  }
+  function calc(id, spec) { calcs[id] = spec; }
+  function draw(name, fn) { draws.push([name, fn]); }
+  function run() {
+    draws.forEach(([name, fn]) => document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => {
+      el.classList.remove('dash-skeleton');
+      fn(el);
+    }));
+  }
+  document.addEventListener('DOMContentLoaded', run);
+  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(run, 150); });
+  return { data, calc, draw, colors: [] };
+})();
+</script>
+
+</head>
+<body>
+<div id="dash-root">
+<div class="tp-frame">
+<div class="tp">
+  <header class="tp-hero" id="cabecalho">
+    <img class="tp-logo" src="logo-mega-feirao.png" alt="Logo Mega Feirão ABC">
+    <div class="tp-hero-txt">
+      <p class="tp-kicker">Relatório de tráfego pago</p>
+      <h1 class="tp-hero-title">Mega Feirão ABC</h1>
+      <p class="tp-hero-sub">Campanhas de captação de leads · Landing pages</p>
+    </div>
+    <div class="tp-brand" role="img" aria-label="Logo da agência"><svg viewBox="345 273 386 532" aria-hidden="true"><rect x="345" y="273" width="387" height="96" fill="#ff0000"/><rect x="346" y="502" width="334" height="94" fill="#ff0000"/><rect x="345" y="713" width="385" height="93" fill="#ff0000"/></svg></div>
+  </header>
+
+  <section class="tp-geral" id="resultado-geral" data-embeddable>
+    <div class="tp-panel-h"><h2>Resultado geral</h2><span class="tp-sep" aria-hidden="true"></span><span class="tp-panel-sub">Totais da campanha Mega Feirão ABC</span></div>
+    <div class="tp-geral-grid">
+      <div class="tp-geral-item" id="geral-investimento"><span class="tp-geral-l">Investimento total</span><b class="tp-geral-v dash-skeleton" data-draw="g-inv" data-source="geral" data-field="investimento" data-row="0">—</b></div>
+      <div class="tp-geral-item" id="geral-leads"><span class="tp-geral-l">Leads totais</span><b class="tp-geral-v dash-skeleton" data-draw="g-leads" data-source="geral" data-field="leads" data-row="0">—</b></div>
+      <div class="tp-geral-item" id="geral-cpl"><span class="tp-geral-l">Custo por lead</span><b class="tp-geral-v dash-skeleton" data-draw="g-cpl" data-source="geral_calc" data-field="custo_por_lead" data-row="0">—</b><span class="tp-geral-n">Investimento total ÷ leads totais</span></div>
+    </div>
+  </section>
+
+  <div class="tp-strip" id="faixa-cidades" data-embeddable>
+    <div class="tp-datebox"><b data-draw="n-cid" data-source="cid_totais" data-field="cidades" data-row="0">—</b><span>cidades</span></div>
+    <p class="tp-strip-t"><span class="tp-strip-l">Maior volume</span> <b class="tp-strip-v" data-draw="top-name">—</b> <span class="tp-strip-s">com</span> <b class="tp-strip-v" data-draw="top-leads" data-source="cidades" data-field="leads">—</b> <span class="tp-strip-s">leads</span></p>
+  </div>
+
+  <section class="tp-cards" id="indicadores">
+    <div class="tp-card tp-glow" id="kpi-investimento" data-embeddable>
+      <h2 class="tp-card-h">Investimento</h2>
+      <div class="tp-card-foot"><div class="tp-big dash-skeleton" data-draw="k-inv" data-source="geral" data-field="investimento" data-row="0">—</div><span class="tp-card-cap">Total da campanha</span></div>
+    </div>
+    <div class="tp-card tp-orange" id="kpi-cpl" data-embeddable>
+      <h2 class="tp-card-h">Custo por lead médio</h2>
+      <div class="tp-card-foot"><div class="tp-big dash-skeleton" data-draw="k-cpl" data-source="geral_calc" data-field="custo_por_lead" data-row="0">—</div><span class="tp-card-cap">Investimento ÷ leads totais</span></div>
+    </div>
+    <div class="tp-card tp-steel tp-card-wide" id="card-top-cidades" data-embeddable>
+      <div class="tp-card-top"><h2 class="tp-card-h">Cidades com mais leads</h2><span class="tp-pill"><i class="tp-dot tp-dot-gold"></i>% dos leads por cidade</span></div>
+      <div class="tp-rank dash-skeleton" data-draw="top-cidades" data-source="cidades cid_pct"></div>
+    </div>
+  </section>
+
+  <section class="tp-panel" id="card-leads-cidade" data-embeddable>
+    <div class="tp-panel-h"><h2>Leads por cidade</h2><span class="tp-sep" aria-hidden="true"></span><span class="tp-panel-sub">Da cidade com mais leads para a com menos</span></div>
+    <div class="tp-chart dash-skeleton" data-draw="chart-cid" data-source="cidades cid_pct"></div>
+  </section>
+
+  <section class="tp-panel" id="card-tabela" data-embeddable>
+    <div class="tp-panel-h"><h2>Desempenho por região</h2><span class="tp-sep" aria-hidden="true"></span><span class="tp-panel-sub">Leads por cidade, conforme o relatório</span></div>
+    <div class="tp-table-wrap">
+      <table class="tp-table" data-source="cidades" data-row-key="cidade">
+        <thead><tr><th data-field="cidade">Cidade</th><th data-field="leads">Leads</th><th data-source="cid_pct" data-field="pct_leads">% dos leads</th></tr></thead>
+        <tbody data-draw="tabela"></tbody>
+        <tfoot><tr><td>Total</td><td data-draw="t-leads" data-source="cid_totais" data-field="leads" data-row="0"></td><td></td></tr></tfoot>
+      </table>
+    </div>
+  </section>
+</div>
+</div>
+
+<script>
+window.tp = (function () {
+  const loc = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['R$ ', ''] });
+  const brl = loc.format('$,.2f');
+  const int = loc.format(',d');
+  const p1 = loc.format('.1f');
+  const pct = (v) => p1(v) + '%';
+  const enc = (s) => String(s).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
+  let n = 0;
+  const uid = () => 'tpg' + (++n);
+  function ready(el, ids) {
+    const ds = ids.map((id) => dash.data(id));
+    el.classList.toggle('dash-skeleton', ds.some((d) => d.status === 'loading'));
+    return ds.every((d) => d.status === 'ok') ? ds : null;
+  }
+  function blank(el, ids, msg) {
+    el.replaceChildren();
+    if (ids.some((id) => dash.data(id).status === 'error')) { const p = document.createElement('p'); p.className = 'tp-err'; p.textContent = msg; el.append(p); }
+    else el.textContent = '—';
+  }
+  function measure(svg, texts, cls) {
+    const g = svg.append('g');
+    const w = d3.max(texts, (t) => g.append('text').attr('class', cls || null).text(t).node().getComputedTextLength()) || 0;
+    g.remove();
+    return w;
+  }
+  function fit(node, s, maxW) {
+    node.textContent = s;
+    let t = s;
+    while (t.length > 1 && node.getComputedTextLength() > maxW) { t = t.slice(0, -1); node.textContent = t.trimEnd() + '…'; }
+  }
+  function grad(defs, id, stops, vertical) {
+    const lg = defs.append('linearGradient').attr('id', id).attr('x1', 0).attr('y1', 0).attr('x2', vertical ? 0 : 1).attr('y2', vertical ? 1 : 0);
+    stops.forEach(([o, c, a]) => lg.append('stop').attr('offset', o).attr('stop-color', c).attr('stop-opacity', a));
+  }
+  function tooltip(el) {
+    const tip = document.createElement('div'); tip.className = 'tp-tip'; tip.hidden = true; el.append(tip);
+    return {
+      show(ev, title, lines) {
+        tip.replaceChildren();
+        const s = document.createElement('strong'); s.textContent = title; tip.append(s);
+        lines.forEach((l) => { const d = document.createElement('div'); const k = document.createElement('span'); k.textContent = l[0] + ': '; d.append(k, document.createTextNode(l[1])); tip.append(d); });
+        tip.hidden = false;
+        const box = el.getBoundingClientRect();
+        const x = ev.clientX - box.left, y = ev.clientY - box.top;
+        const tw = tip.offsetWidth, th = tip.offsetHeight;
+        let left = x + 12; if (left + tw > box.width) left = Math.max(0, x - tw - 12);
+        let top = y - th - 8; if (top < 0) top = y + 14;
+        tip.style.left = left + 'px'; tip.style.top = top + 'px';
+      },
+      hide() { tip.hidden = true; }
+    };
+  }
+  // city rows with their share, largest first
+  function cityRows() {
+    const c = dash.data('cidades'), p = dash.data('cid_pct');
+    if (c.status !== 'ok') return null;
+    const pm = new Map((p.status === 'ok' ? p.data : []).map((r) => [r.cidade, r.pct_leads]));
+    return c.data.map((r) => ({ nome: r.cidade, v: +r.leads, p: pm.get(r.cidade) })).sort((a, b) => b.v - a.v);
+  }
+  return { brl, int, pct, enc, uid, ready, blank, measure, fit, grad, tooltip, cityRows };
+})();
+
+dash.calc('geral_calc', {
+  title: 'Custo por lead geral',
+  description: 'Investimento total da campanha ÷ leads totais.',
+  inputs: ['geral'],
+  fn: (geral) => {
+    const r = geral[0] || {};
+    const inv = +r.investimento, leads = +r.leads;
+    return [{ custo_por_lead: leads ? Math.round((inv / leads) * 100) / 100 : null }];
+  }
+});
+
+dash.calc('cid_totais', {
+  title: 'Totais por cidade',
+  description: 'Número de cidades e soma dos leads de todas as cidades do relatório.',
+  inputs: ['cidades'],
+  fn: (cidades) => [{ cidades: cidades.length, leads: d3.sum(cidades, (r) => +r.leads) }]
+});
+
+dash.calc('cid_pct', {
+  title: 'Participação de cada cidade nos leads',
+  description: 'Leads da cidade ÷ soma dos leads de todas as cidades, em %.',
+  inputs: ['cidades'],
+  fn: (cidades) => {
+    const total = d3.sum(cidades, (r) => +r.leads);
+    return cidades.map((r) => ({ cidade: r.cidade, pct_leads: total ? Math.round((+r.leads / total) * 1000) / 10 : 0 }));
+  }
+});
+</script>
+
+<script>
+[['g-inv', 'geral', 'investimento', tp.brl], ['g-leads', 'geral', 'leads', tp.int], ['g-cpl', 'geral_calc', 'custo_por_lead', tp.brl],
+ ['k-inv', 'geral', 'investimento', tp.brl], ['k-cpl', 'geral_calc', 'custo_por_lead', tp.brl],
+ ['n-cid', 'cid_totais', 'cidades', tp.int], ['t-leads', 'cid_totais', 'leads', tp.int]].forEach(([name, src, field, fmt]) => {
+  dash.draw(name, (el) => {
+    const s = tp.ready(el, [src]);
+    const row = s && s[0].data[0];
+    const v = row && row[field] != null && row[field] !== '' ? +row[field] : null;
+    el.textContent = v == null || isNaN(v) ? '—' : fmt(v);
+  });
+});
+
+dash.draw('top-name', (el) => {
+  const rows = tp.cityRows();
+  el.textContent = rows && rows.length ? rows[0].nome : '—';
+});
+dash.draw('top-leads', (el) => {
+  const rows = tp.cityRows();
+  if (!rows || !rows.length) { el.textContent = '—'; return; }
+  el.dataset.where = 'cidade=' + tp.enc(rows[0].nome);
+  el.textContent = tp.int(rows[0].v);
+});
+
+dash.draw('top-cidades', (el) => {
+  const ids = ['cidades', 'cid_pct'];
+  const s = tp.ready(el, ids);
+  const rows = s ? tp.cityRows().slice(0, 3) : null;
+  if (!rows || !rows.length) { tp.blank(el, ids, 'Não foi possível carregar as cidades.'); return; }
+  el.replaceChildren();
+  rows.forEach((r, i) => {
+    const row = document.createElement('div'); row.className = 'tp-rank-row';
+    const n = document.createElement('span'); n.className = 'tp-rank-n'; n.textContent = String(i + 1);
+    const name = document.createElement('span'); name.className = 'tp-rank-name'; name.textContent = r.nome;
+    const val = document.createElement('span'); val.className = 'tp-rank-val';
+    const b = document.createElement('b'); b.dataset.source = 'cidades'; b.dataset.field = 'leads'; b.dataset.where = 'cidade=' + tp.enc(r.nome); b.textContent = tp.int(r.v);
+    const pc = document.createElement('span'); pc.dataset.source = 'cid_pct'; pc.dataset.field = 'pct_leads'; pc.dataset.where = 'cidade=' + tp.enc(r.nome); pc.textContent = r.p != null ? tp.pct(r.p) : '—';
+    val.append(b, pc);
+    const bar = document.createElement('div'); bar.className = 'tp-rank-bar';
+    const fill = document.createElement('div'); fill.className = 'tp-rank-fill'; fill.style.width = (r.p || 0) + '%';
+    bar.append(fill);
+    row.append(n, name, val, bar);
+    el.append(row);
+  });
+});
+
+dash.draw('tabela', (tb) => {
+  const d = dash.data('cidades');
+  tb.replaceChildren();
+  if (d.status !== 'ok') {
+    if (d.status === 'error') { const td = tb.insertRow().insertCell(); td.colSpan = 3; td.className = 'tp-err'; td.textContent = 'Não foi possível carregar a tabela.'; }
+    return;
+  }
+  const p = dash.data('cid_pct');
+  const pm = new Map((p.status === 'ok' ? p.data : []).map((r) => [r.cidade, r.pct_leads]));
+  d.data.forEach((r) => {
+    const tr = tb.insertRow();
+    const share = pm.get(r.cidade);
+    [r.cidade, tp.int(+r.leads), share != null ? tp.pct(share) : '—'].forEach((t) => { tr.insertCell().textContent = t; });
+  });
+});
+</script>
+
+<script>
+// leads by city: horizontal gold pills on a timeline-style axis
+dash.draw('chart-cid', (el) => {
+  const ids = ['cidades'];
+  const s = tp.ready(el, ids);
+  const rows = s ? tp.cityRows() : null;
+  if (!rows || !rows.length) { tp.blank(el, ids, 'Não foi possível carregar este gráfico.'); return; }
+  el.replaceChildren();
+  const W = Math.max(280, el.clientWidth || 600);
+  const narrow = W < 520;
+  const svg = d3.select(el).append('svg').attr('role', 'img')
+    .attr('aria-label', 'Leads por cidade: ' + rows.map((r) => r.nome + ' ' + tp.int(r.v)).join('; '));
+  const gid = tp.uid();
+  tp.grad(svg.append('defs'), gid, [[0, '#7a3d00', 0.4], [1, '#ffc24d', 1]], false);
+  const label = (r) => tp.int(r.v) + (r.v === 1 ? ' lead' : ' leads');
+  const lw = Math.min(tp.measure(svg, rows.map((r) => r.nome), 'tp-name'), narrow ? W * 0.36 : 220);
+  const cw = tp.measure(svg, rows.map(label), 'tp-val') + 38;
+  const m = { top: 30, right: cw + 10, bottom: 6, left: lw + 18 };
+  const rowH = narrow ? 40 : 46, bh = narrow ? 24 : 28;
+  const H = m.top + rows.length * rowH + m.bottom;
+  svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.v) || 1]).nice().range([m.left, W - m.right]);
+  const ticks = x.ticks(narrow ? 3 : 6).filter(Number.isInteger);
+  const tg = svg.append('g');
+  tg.selectAll('line').data(ticks).join('line').attr('x1', (d) => x(d)).attr('x2', (d) => x(d)).attr('y1', 22).attr('y2', H - m.bottom).style('stroke', 'rgba(255,255,255,.06)');
+  tg.selectAll('text').data(ticks).join('text').attr('x', (d) => x(d)).attr('y', 12).attr('text-anchor', 'middle').text((d) => tp.int(d));
+  const tip = tp.tooltip(el);
+  const g = svg.selectAll('g.row').data(rows).join('g').attr('class', 'row').attr('transform', (r, i) => `translate(0,${m.top + i * rowH})`);
+  const cy = rowH / 2;
+  const len = (r) => Math.max(bh * 0.6, x(r.v) - m.left);
+  g.append('text').attr('class', 'tp-name').attr('x', m.left - 14).attr('y', cy).attr('dy', '0.35em').attr('text-anchor', 'end').each(function (r) { tp.fit(this, r.nome, lw); });
+  g.append('rect').attr('x', m.left).attr('y', cy - bh / 2).attr('height', bh).attr('width', len).attr('rx', (r) => Math.min(bh / 2, len(r) / 2))
+    .attr('fill', `url(#${gid})`).style('stroke', 'rgba(255,255,255,.12)');
+  const chip = g.append('g').attr('transform', (r) => `translate(${m.left + len(r) + 8},${cy - 13})`);
+  chip.append('rect').attr('width', cw).attr('height', 26).attr('rx', 13).attr('fill', 'rgba(255,255,255,.06)').style('stroke', 'rgba(255,255,255,.1)');
+  chip.append('circle').attr('cx', 14).attr('cy', 13).attr('r', 3.5).attr('fill', '#f5a524');
+  chip.append('text').attr('class', 'tp-val').attr('x', 26).attr('y', 13).attr('dy', '0.35em').text(label);
+  g.append('rect').attr('x', 0).attr('width', W).attr('y', 0).attr('height', rowH).style('fill', 'transparent')
+    .on('pointermove', (ev, r) => tip.show(ev, r.nome, [['Leads', tp.int(r.v)], ['% dos leads', r.p != null ? tp.pct(r.p) : '—']]))
+    .on('pointerleave', () => tip.hide());
+});
+</script>
+</div>
+</body>
+</html>
