@@ -101,7 +101,7 @@ body { font-family: var(--font-anthropic-sans); -webkit-font-smoothing: antialia
 </style><script>
 // Minimal stand-in for the dashboard runtime: fixed data, calcs and drawings.
 window.dash = (function () {
-  const sources = {"cidades": [{"cidade": "Cidade Ocidental", "leads": "20"}, {"cidade": "Brasília", "leads": "12"}, {"cidade": "Valparaíso de Goiás", "leads": "10"}, {"cidade": "Luziânia", "leads": "4"}, {"cidade": "São Sebastião", "leads": "3"}, {"cidade": "Só informou Goiás", "leads": "3"}, {"cidade": "Cristalina", "leads": "2"}, {"cidade": "Unaí", "leads": "1"}, {"cidade": "PAD-DF", "leads": "1"}, {"cidade": "Planaltina", "leads": "1"}, {"cidade": "Mesquita", "leads": "1"}], "geral": [{"investimento": "1500.00", "leads": "57"}]};
+  const sources = {"cidades": [{"cidade": "Cidade Ocidental", "leads": "20"}, {"cidade": "Brasília", "leads": "12"}, {"cidade": "Valparaíso de Goiás", "leads": "10"}, {"cidade": "Luziânia", "leads": "4"}, {"cidade": "São Sebastião", "leads": "3"}, {"cidade": "Só informou Goiás", "leads": "3"}, {"cidade": "Cristalina", "leads": "2"}, {"cidade": "Unaí", "leads": "1"}, {"cidade": "PAD-DF", "leads": "1"}, {"cidade": "Planaltina", "leads": "1"}, {"cidade": "Mesquita", "leads": "1"}], "geral": [{"investimento": "1500.00", "leads": "58"}]};
   const calcs = {}, cache = {}, draws = [];
   function data(id) {
     if (sources[id]) return { status: 'ok', data: sources[id] };
