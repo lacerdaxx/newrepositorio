@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Catálogo | ABC Multimarcas</title>
-<meta name="claude:search" content="Catálogo de veículos seminovos de uma loja multimarcas, em lista única com 67 carros, preços e placas. A pessoa busca por modelo, ano, cor, placa ou preço, filtra por faixa de preço, automáticos ou picapes e ordena a lista. Visual escuro em preto e vermelho, com selos de preço em relevo, estilo vitrine de concessionária.">
+<meta name="claude:search" content="Catálogo de veículos seminovos de uma loja multimarcas, em lista única com 70 carros, preços e placas. A pessoa busca por modelo, ano, cor, placa ou preço, filtra por faixa de preço, automáticos ou picapes e ordena a lista. Visual escuro em preto e vermelho, com selos de preço em relevo, estilo vitrine de concessionária.">
 <meta name="description" content="Catálogo completo de veículos da ABC Multimarcas com valores atualizados.">
 <meta name="theme-color" content="#120000">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23E10600%22/><text x=%2250%22 y=%2268%22 font-size=%2258%22 font-family=%22Arial%22 font-weight=%22900%22 fill=%22%23fff%22 text-anchor=%22middle%22>A</text></svg>">
@@ -436,9 +436,27 @@ body::after {
   white-space: nowrap;
 }
 
+/* Bloco do preço (preço antigo opcional + selo) */
+.price-box {
+  grid-area: price;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+.price-old {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: rgba(255, 255, 255, .65);
+  white-space: nowrap;
+  text-decoration: line-through;
+  text-decoration-color: var(--red-light);
+  text-decoration-thickness: 2px;
+}
+
 /* Selo de preço — botão 3D */
 .price {
-  grid-area: price;
   display: inline-block;
   padding: 9px 12px 8px;
   border-radius: 12px;
@@ -594,6 +612,7 @@ mark {
   .car-plate { align-self: center; font-size: 12px; }
   .car-num { width: 40px; height: 40px; font-size: 15px; }
   .car-details { font-size: 12px; }
+  .price-old { font-size: 12px; }
   .price { font-size: 19px; padding: 10px 14px 9px; margin: 0 0 5px; }
 }
 
@@ -634,7 +653,7 @@ mark {
     </form>
 
     <div class="meta">
-      <p class="counter" id="counter" aria-live="polite"><strong>67</strong> veículos</p>
+      <p class="counter" id="counter" aria-live="polite"><strong>70</strong> veículos</p>
       <label class="sort">
         <span class="sr-only">Ordenar por</span>
         <select id="sort" aria-label="Ordenar por">
@@ -686,6 +705,7 @@ mark {
 /* =========================================================
    DADOS — edite aqui preços, placas, detalhes etc.
    - "preco": número inteiro, sem pontos (ex.: 100900)
+   - "precoDe" (opcional): preço antigo, aparece riscado ("de R$ 33.900")
    - "ano" ou "placa" vazios ("") simplesmente não aparecem
    ========================================================= */
 const VEICULOS = [
@@ -755,7 +775,10 @@ const VEICULOS = [
   {"n": 64, "modelo": "Nivus", "ano": "2022", "detalhes": "PRETO", "preco": 106900, "placa": "RSF0F85"},
   {"n": 65, "modelo": "Argo", "ano": "2024", "detalhes": "PRATA", "preco": 71900, "placa": "SSI5J76"},
   {"n": 66, "modelo": "Kwid", "ano": "2022", "detalhes": "", "preco": 50900, "placa": "REL5C47"},
-  {"n": 67, "modelo": "Sandero 1.6", "ano": "2012", "detalhes": "", "preco": 46900, "placa": "JJK1342"}
+  {"n": 67, "modelo": "Sandero 1.6", "ano": "2012", "detalhes": "", "preco": 46900, "placa": "JJK1342"},
+  {"n": 68, "modelo": "Palio Attractive", "ano": "", "detalhes": "VERMELHO", "preco": 29900, "precoDe": 33900, "placa": ""},
+  {"n": 69, "modelo": "Corsa Sedan 1.4", "ano": "", "detalhes": "COMPLETO", "preco": 29900, "precoDe": 33900, "placa": ""},
+  {"n": 70, "modelo": "Palio", "ano": "2008", "detalhes": "PRETO • 2 PORTAS", "preco": 21900, "placa": ""}
 ];
 
 /* Modelos considerados picapes (filtro "Picapes") */
@@ -818,6 +841,7 @@ VEICULOS.forEach(v => {
   if (anoNum && String(anoNum) !== v.ano) extras.push(String(anoNum)); // "2015/16" também é 2016
   if (v.placa) extras.push(v.placa.slice(0, 3) + "-" + v.placa.slice(3)); // "ABC-1D23"
   if (v._picape) extras.push("picape", "pickup");
+  if (v.precoDe) extras.push("promocao", "oferta", String(v.precoDe), fmtPreco.format(v.precoDe));
 
   v._busca = norm([
     v.modelo, v.ano, v.detalhes, v.placa,
@@ -959,7 +983,12 @@ function cardHTML(v, termos, i) {
         detalhes +
       "</div>" +
       placa +
-      '<span class="price" aria-label="Preço R$ ' + preco + '"><span class="rs">R$</span> ' + preco + "</span>" +
+      '<div class="price-box">' +
+        (v.precoDe
+          ? '<s class="price-old" aria-label="Preço anterior R$ ' + fmtPreco.format(v.precoDe) + '">de R$ ' + fmtPreco.format(v.precoDe) + "</s>"
+          : "") +
+        '<span class="price" aria-label="Preço R$ ' + preco + '"><span class="rs">R$</span> ' + preco + "</span>" +
+      "</div>" +
     "</li>"
   );
 }
