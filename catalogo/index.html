@@ -772,7 +772,7 @@ const VEICULOS = [
   {"n": 61, "modelo": "Picanto", "ano": "2011", "detalhes": "", "preco": 36900, "placa": "JHY3731"},
   {"n": 62, "modelo": "Peugeot 208", "ano": "2017", "detalhes": "", "preco": 48900, "placa": "PBJ2968"},
   {"n": 63, "modelo": "Ecosport", "ano": "2019", "detalhes": "", "preco": 80900, "placa": "PBI6736"},
-  {"n": 64, "modelo": "Nivus", "ano": "2022", "detalhes": "PRETO", "preco": 106900, "placa": "RSF0F85"},
+  {"n": 64, "modelo": "T-Cross", "ano": "2022", "detalhes": "PRETA", "preco": 104900, "placa": "RSF0F85"},
   {"n": 65, "modelo": "Argo", "ano": "2024", "detalhes": "PRATA", "preco": 71900, "placa": "SSI5J76"},
   {"n": 66, "modelo": "Kwid", "ano": "2022", "detalhes": "", "preco": 50900, "placa": "REL5C47"},
   {"n": 67, "modelo": "Sandero 1.6", "ano": "2012", "detalhes": "", "preco": 46900, "placa": "JJK1342"},
@@ -841,6 +841,7 @@ VEICULOS.forEach(v => {
   });
   if (anoNum && String(anoNum) !== v.ano) extras.push(String(anoNum)); // "2015/16" também é 2016
   if (v.placa) extras.push(v.placa.slice(0, 3) + "-" + v.placa.slice(3)); // "ABC-1D23"
+  extras.push(modeloN.replace(/[^a-z0-9]/g, "")); // "tcross", "hb20s", "gla200"
   if (v._picape) extras.push("picape", "pickup");
   if (v.precoDe) extras.push("promocao", "oferta", String(v.precoDe), fmtPreco.format(v.precoDe));
 
