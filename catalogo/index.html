@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Catálogo | ABC Multimarcas</title>
-<meta name="claude:search" content="Catálogo de veículos seminovos de uma loja multimarcas, em lista única com 74 carros, preços e placas. A pessoa busca por modelo, ano, cor, placa ou preço, filtra por faixa de preço, automáticos ou picapes e ordena a lista. Visual escuro em preto e vermelho, com selos de preço em relevo, estilo vitrine de concessionária.">
+<meta name="claude:search" content="Catálogo de veículos seminovos de uma loja multimarcas, em lista única com 88 carros, preços e placas. A pessoa busca por modelo, ano, cor, placa ou preço, filtra por faixa de preço, automáticos ou picapes e ordena a lista. Visual escuro em preto e vermelho, com selos de preço em relevo, estilo vitrine de concessionária.">
 <meta name="description" content="Catálogo completo de veículos da ABC Multimarcas com valores atualizados.">
 <meta name="theme-color" content="#120000">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23E10600%22/><text x=%2250%22 y=%2268%22 font-size=%2258%22 font-family=%22Arial%22 font-weight=%22900%22 fill=%22%23fff%22 text-anchor=%22middle%22>A</text></svg>">
@@ -653,7 +653,7 @@ mark {
     </form>
 
     <div class="meta">
-      <p class="counter" id="counter" aria-live="polite"><strong>74</strong> veículos</p>
+      <p class="counter" id="counter" aria-live="polite"><strong>88</strong> veículos</p>
       <label class="sort">
         <span class="sr-only">Ordenar por</span>
         <select id="sort" aria-label="Ordenar por">
@@ -782,11 +782,25 @@ const VEICULOS = [
   {"n": 73, "modelo": "Siena", "ano": "2014", "detalhes": "", "preco": 36900, "placa": "OVU5882"},
   {"n": 74, "modelo": "Voyage", "ano": "2011", "detalhes": "PRETO • COMPLETO MENOS AR", "preco": 31900, "placa": ""},
   {"n": 75, "modelo": "Siena 1.0", "ano": "2014", "detalhes": "COMPLETO", "preco": 39900, "placa": "OVU5882"},
-  {"n": 76, "modelo": "T-Cross", "ano": "2022", "detalhes": "PRETA", "preco": 104900, "placa": "RSF0F85"}
+  {"n": 76, "modelo": "T-Cross", "ano": "2022", "detalhes": "PRETA", "preco": 104900, "placa": "RSF0F85"},
+  {"n": 77, "modelo": "Rampage", "ano": "2025", "detalhes": "", "preco": 189900, "placa": ""},
+  {"n": 78, "modelo": "Siena", "ano": "2010", "detalhes": "CINZA", "preco": 29900, "placa": "JIF5C94"},
+  {"n": 79, "modelo": "Celta", "ano": "2004", "detalhes": "PRATA", "preco": 14900, "placa": "JGB8F35"},
+  {"n": 80, "modelo": "Yaris", "ano": "2025", "detalhes": "BRANCO", "preco": 88900, "placa": "SII5C92"},
+  {"n": 81, "modelo": "Palio", "ano": "2015", "detalhes": "PRATA", "preco": 34900, "placa": "OZY9H22"},
+  {"n": 82, "modelo": "Polo Sedan", "ano": "2009", "detalhes": "", "preco": 44900, "placa": "JHC3712"},
+  {"n": 83, "modelo": "Citroën C3", "ano": "2013", "detalhes": "PRETO", "preco": 36900, "placa": "MLL1983"},
+  {"n": 84, "modelo": "RAV4", "ano": "2018", "detalhes": "PRETO", "preco": 110900, "placa": "PBJ0G81"},
+  {"n": 85, "modelo": "Celta", "ano": "2013", "detalhes": "PRATA", "preco": 34900, "placa": "JKF4247"},
+  {"n": 86, "modelo": "Ônix Sedan", "ano": "2021", "detalhes": "PRETO", "preco": 64900, "placa": "RGB0A42"},
+  {"n": 87, "modelo": "Strada", "ano": "2023", "detalhes": "BRANCA", "preco": 76900, "placa": "SCZ2A33"},
+  {"n": 88, "modelo": "HB20", "ano": "2014", "detalhes": "VERMELHO", "preco": 44900, "placa": "OVM9840"},
+  {"n": 89, "modelo": "Mobi", "ano": "2018", "detalhes": "BRANCO", "preco": 40900, "placa": "PRB1G53"},
+  {"n": 90, "modelo": "Fiesta", "ano": "2015", "detalhes": "PRATA", "preco": 51900, "placa": "PQE8G61"}
 ];
 
 /* Modelos considerados picapes (filtro "Picapes") */
-const PICAPES = ["strada", "saveiro", "toro", "ranger", "hilux", "frontier", "ram"];
+const PICAPES = ["strada", "saveiro", "toro", "ranger", "hilux", "frontier", "ram", "rampage"];
 
 /* Filtros rápidos (chips). Cada um recebe o veículo e diz se ele entra. */
 const FILTROS = [
