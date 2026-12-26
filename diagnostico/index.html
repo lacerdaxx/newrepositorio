@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Diagnóstico para lojas de carros</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Diagnóstico gratuito e online para donos de lojas de carros que querem vender mais: anúncios, atendimento, estoque e fechamento analisados em 30 minutos.">
+<meta name="theme-color" content="#080607">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a30012'/%3E%3Cpath d='M9 8h15l-2 4H8zM7 14h12l-2 4H6zM5 20h15l-2 4H4z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="car" viewBox="0 0 220 70"><path d="M8 50c-4-1-5-5-4-11 2-8 14-12 40-15C62 12 78 5 104 5c30 0 46 8 62 20 24 2 40 6 46 14 3 5 2 10-3 12h-14a18 18 0 0 0-36 0H71a18 18 0 0 0-36 0z" fill="currentColor"/><path d="M66 24c12-8 22-12 36-12v13zM110 12c17 0 30 4 42 13h-42z" fill="#080607"/><circle cx="53" cy="52" r="13" fill="#1d1a1b" stroke="#8b8687" stroke-width="3"/><circle cx="177" cy="52" r="13" fill="#1d1a1b" stroke="#8b8687" stroke-width="3"/></symbol>
+  <symbol id="mark" viewBox="0 0 32 24"><path d="M7 0h25l-3 6H4zM5 9h20l-3 6H2zM3 18h25l-3 6H0z" fill="currentColor"/></symbol>
+</svg>
+
+<p class="bar">Diagnóstico gratuito para donos de lojas de carros</p>
+
+<header>
+  <a class="brand" href="#topo"><svg aria-hidden="true"><use href="#mark"/></svg>Exclusive Company</a>
+  <nav aria-label="Seções">
+    <a href="#sinais">Sinais</a><a href="#metodo">Método</a><a href="#entregas">O que você leva</a><a href="#simulador">Simulador</a><a href="#duvidas">Dúvidas</a>
+  </nav>
+  <a class="btn small" href="#form">Quero meu diagnóstico</a>
+</header>
+
+<main id="topo">
+<section class="hero">
+  <div class="say">
+    <h1>Transforme sua loja de carros em uma máquina de vendas previsível</h1>
+    <p>Passamos sua operação pelo raio-X: do anúncio ao WhatsApp, da visita à chave na mão. Você descobre onde está perdendo comprador e o que corrigir primeiro.</p>
+  </div>
+  <div class="stage" id="stage" role="img" aria-label="Carro esportivo vermelho em 3D sendo escaneado por um feixe de luz">
+    <canvas id="car3d"></canvas>
+    <span class="tag" data-p="-1.6,.84,.3">Anúncio</span>
+    <span class="tag" data-p="-.35,1.22,.4">Atendimento</span>
+    <span class="tag" data-up="1" data-p=".8,1.34,.2">Estoque</span>
+    <span class="tag" data-p="2.0,1.0,.4">Fechamento</span>
+  </div>
+  <form id="form" novalidate>
+    <h2>Agende seu diagnóstico gratuito</h2>
+    <div class="two">
+      <label>Seu nome<input id="nome" name="nome" autocomplete="name" required></label>
+      <label>WhatsApp com DDD<input id="whatsapp" name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(11) 90000-0000" required></label>
+      <label>Nome da loja<input id="loja" name="loja" autocomplete="organization" required></label>
+      <label>Cidade e estado<input id="cidade" name="cidade" autocomplete="address-level2" required></label>
+    </div>
+    <label>Quantos carros sua loja vende por mês?
+      <select id="vendas" name="vendas" required>
+        <option value="">Selecione</option><option>Até 5 carros</option><option>6 a 15 carros</option><option>16 a 30 carros</option><option>31 a 60 carros</option><option>Mais de 60 carros</option>
+      </select></label>
+    <button class="btn" type="submit">Quero meu diagnóstico <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg></button>
+    <p class="msg" id="msg" role="status"></p>
+    <small>Ao enviar, você autoriza a Exclusive Company a entrar em contato por WhatsApp, ligação ou e-mail. Pode cancelar quando quiser.</small>
+  </form>
+</section>
+
+<section class="lane" aria-label="Canais analisados no diagnóstico">
+  <p>Canais que entram na análise</p>
+  <div class="belt" id="belt"></div>
+</section>
+
+<section class="signs" id="sinais">
+  <div class="cluster">
+    <svg id="gauge" viewBox="0 0 400 382" aria-hidden="true">
+      <defs><radialGradient id="dial"><stop offset="0" stop-color="#2a0307"/><stop offset=".7" stop-color="#120a0b"/><stop offset="1" stop-color="#050404"/></radialGradient>
+      <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f8a8b"/><stop offset=".4" stop-color="#2a2728"/><stop offset="1" stop-color="#0c0a0b"/></linearGradient></defs>
+      <circle cx="200" cy="190" r="186" fill="url(#rim)"/><circle cx="200" cy="190" r="174" fill="url(#dial)"/>
+      <g id="ticks"></g>
+      <g id="needle"><path d="M194 200 L198 92 L202 92 L206 200Z" fill="#ff1f38"/></g>
+      <circle cx="200" cy="190" r="26" fill="url(#rim)"/><circle cx="200" cy="190" r="17" fill="#0c0a0b"/>
+    </svg>
+    <p id="verdict" aria-live="polite"><b>0 de 6</b><span>Toque nas luzes que estão acesas na sua loja</span></p>
+  </div>
+  <div>
+    <h2>Quais luzes estão acesas no painel da sua loja?</h2>
+    <p class="lead">Carro avisa quando algo vai mal. Loja também. Marque o que você reconhece no seu dia a dia.</p>
+    <div class="lights" id="lights"></div>
+    <a class="btn" href="#form">Quero apagar essas luzes</a>
+  </div>
+</section>
+
+<section class="gains">
+  <h2>O que muda quando a loja vende com processo</h2>
+  <div class="icons" id="icons"></div>
+</section>
+
+<section class="method" id="metodo">
+  <div class="head"><h2>Do anúncio à chave na mão</h2>
+  <p class="lead">O comprador percorre uma estrada até fechar negócio. O diagnóstico mostra em qual trecho ele está desistindo da sua loja.</p></div>
+  <div class="road" id="road">
+    <svg id="roadsvg" aria-hidden="true"><path class="asphalt"/><path class="edge"/><path class="dash"/><g id="rcar"><rect x="-27" y="-13" width="54" height="26" rx="10" fill="#a30012"/><rect x="-13" y="-10" width="28" height="20" rx="6" fill="#16090b"/><rect x="-7" y="-9" width="15" height="18" rx="4" fill="#c8001a"/><rect x="21" y="-11" width="5" height="6" rx="2" fill="#fff"/><rect x="21" y="5" width="5" height="6" rx="2" fill="#fff"/></g></svg>
+    <ol id="steps"></ol>
+  </div>
+</section>
+
+<section class="take" id="entregas">
+  <div class="head"><h2>O que você leva do diagnóstico</h2><p class="lead">Seis frentes da sua loja analisadas, com o próximo passo de cada uma.</p></div>
+  <div class="cards">
+    <article><div class="mini ad"><div class="phone"><svg><use href="#car"/></svg><i></i><i></i><b>Chamar no WhatsApp</b></div><div class="phone back"><svg><use href="#car"/></svg><i></i><i></i></div></div><h3>Anúncios que trazem comprador</h3><p>Criativo, público e verba: o que atrai curioso e o que atrai quem quer comprar.</p></article>
+    <article><div class="mini chat"><span>Oi, esse carro ainda está disponível?</span><span class="me">Está sim! Quer ver um vídeo dele agora?</span><span class="me">Tenho horário hoje às 17h</span></div><h3>Atendimento no WhatsApp</h3><p>Tempo de resposta, roteiro e retorno para quem perguntou o preço e sumiu.</p></article>
+    <article><div class="mini crm"><div><em>Lead</em><i></i><i></i><i></i></div><div><em>Visita</em><i></i><i class="r"></i></div><div><em>Vendido</em><i class="r"></i></div></div><h3>Funil e CRM organizados</h3><p>Cada comprador com dono, etapa e data do próximo contato.</p></article>
+    <article><div class="mini stock"><div><svg><use href="#car"/></svg><i style="--w:26%"></i><em>18 dias</em></div><div><svg><use href="#car"/></svg><i style="--w:55%"></i><em>41 dias</em></div><div><svg><use href="#car"/></svg><i class="r" style="--w:100%"></i><em>97 dias</em></div></div><h3>Estoque que gira</h3><p>Quais carros anunciar primeiro e quais estão prendendo o seu capital.</p></article>
+    <article><div class="mini kpi"><div><em>Leads</em><i style="--h:40%"></i><i style="--h:62%"></i><i class="r" style="--h:92%"></i></div><div><em>Visitas</em><i style="--h:30%"></i><i style="--h:50%"></i><i class="r" style="--h:74%"></i></div><div><em>Vendas</em><i style="--h:22%"></i><i style="--h:44%"></i><i class="r" style="--h:66%"></i></div></div><h3>Gestão por números</h3><p>Custo por lead, visitas marcadas e conversão, sem depender de achismo.</p></article>
+    <article><div class="mini plan"><span>Corrigir o que perde venda hoje</span><span>Ajustar anúncios e atendimento</span><span>Escalar o que deu resultado</span></div><h3>Plano de ação</h3><p>Uma ordem clara do que fazer primeiro, com ou sem a nossa ajuda.</p></article>
+  </div>
+  <p class="note">Telas ilustrativas.</p>
+</section>
+
+<section class="sim" id="simulador">
+  <div>
+    <h2>Quanto sua loja deixa na mesa?</h2>
+    <p class="lead">Coloque os seus números e veja o efeito de converter melhor os leads que você já recebe.</p>
+    <div class="sliders">
+      <label>Leads por mês <output id="o1"></output><input type="range" id="s1" min="20" max="1000" step="10" value="200"></label>
+      <label>Conversão hoje <output id="o2"></output><input type="range" id="s2" min="1" max="15" step=".5" value="4"></label>
+      <label>Conversão desejada <output id="o3"></output><input type="range" id="s3" min="1" max="20" step=".5" value="6"></label>
+      <label>Lucro médio por carro <output id="o4"></output><input type="range" id="s4" min="1000" max="20000" step="500" value="4000"></label>
+    </div>
+  </div>
+  <div class="result">
+    <p>Lucro a mais por mês</p>
+    <strong id="extra"></strong>
+    <div class="row"><span>Hoje</span><b id="n1"></b><i id="b1"></i></div>
+    <div class="row"><span>Com a conversão desejada</span><b id="n2"></b><i id="b2"></i></div>
+    <a class="btn dark" href="#form">Quero chegar nesse número</a>
+    <small>Simulação feita com os números que você informou. Não é promessa de resultado.</small>
+  </div>
+</section>
+
+<section class="who">
+  <h2>Uma equipe que vive o dia a dia da loja de carros</h2>
+  <ul>
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="12" width="27" height="24" rx="5"/><path d="M32 21l11-6v18l-11-6zM15 19l8 5-8 5z"/></svg><h3>Vídeos do estoque</h3><p>Vídeos verticais editados para fazer a pessoa parar, assistir e chamar.</p></li>
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="10"/><path d="M24 24L42 6M35 6h7v7"/></svg><h3>Tráfego pago</h3><p>Campanhas e feirões acompanhados com relatório do que entrou e do que virou conversa.</p></li>
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="38" height="32" rx="5"/><path d="M5 17h38M12 25h12M12 32h8M30 25h7v8h-7z"/></svg><h3>Páginas e catálogos</h3><p>Páginas rápidas que levam o comprador do anúncio direto para o seu WhatsApp.</p></li>
+  </ul>
+</section>
+
+<section class="faq" id="duvidas">
+  <h2>Perguntas frequentes</h2>
+  <div>
+    <details open><summary>Quanto tempo dura o diagnóstico?</summary><p>Cerca de 30 minutos, em uma chamada de vídeo online.</p></details>
+    <details><summary>Preciso pagar alguma coisa?</summary><p>Não. O diagnóstico é gratuito e sem compromisso. Você sai com o plano de ação mesmo que não contrate nada.</p></details>
+    <details><summary>Minha loja é pequena. Serve para mim?</summary><p>Sim. A análise parte do seu estoque, da sua cidade e da quantidade de carros que você vende hoje.</p></details>
+    <details><summary>Já invisto em anúncio e não vendo. Vai ajudar?</summary><p>É o caso em que o diagnóstico mais ajuda. Olhamos se o problema está no anúncio, no atendimento ou no fechamento antes de falar em aumentar a verba.</p></details>
+    <details><summary>Como me preparo?</summary><p>Tenha em mãos quantos carros há no pátio, quantos você vendeu no último mês e quanto investe em anúncios. Se não souber algum número, tudo bem.</p></details>
+    <details><summary>Posso levar meu sócio ou gerente?</summary><p>Pode, e recomendamos. Quem cuida das vendas no dia a dia costuma saber onde o comprador trava.</p></details>
+  </div>
+</section>
+
+<section class="last">
+  <h2>Descubra em 30 minutos o que trava as vendas da sua loja</h2>
+  <a class="btn dark" href="#form">Quero meu diagnóstico</a>
+  <svg class="ghost" aria-hidden="true"><use href="#car"/></svg>
+</section>
+</main>
+
+<footer><span class="brand"><svg aria-hidden="true"><use href="#mark"/></svg>Exclusive Company</span><span>Marketing e vendas para lojas de carros</span></footer>
+<a class="btn sticky" id="sticky" href="#form">Quero meu diagnóstico</a>
+
+<script src="app.js"></script>
+<script src="three.min.js"></script>
+<script src="scene.js"></script>
+</body>
+</html>
